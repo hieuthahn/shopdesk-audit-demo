@@ -31,7 +31,7 @@ Good chat questions for Mira: "where is my order #1042?", "I want to return orde
 
 `supabase/functions/support-chat/` is a Deno Edge Function.
 
-- With `ANTHROPIC_API_KEY` set it calls the Anthropic Messages API (model `claude-haiku-5-5`) with two tools, `lookup_order` and `open_return_request`, and the FAQ and policy entries in the system prompt. Pass the key with `supabase functions serve --env-file <file>` (see `supabase/functions/.env.example`). Never commit a real key. This branch was not exercised, because no key was available.
+- With `ANTHROPIC_API_KEY` set it calls the Anthropic Messages API (model `claude-haiku-5-5`) with two tools, `lookup_order` and `open_return_request`, and the FAQ and policy entries in the system prompt. `ANTHROPIC_BASE_URL` (default `https://api.anthropic.com`) and `ANTHROPIC_MODEL` (default `claude-haiku-5-5`) point the function at another Messages-compatible endpoint or model. Pass the key with `supabase functions serve --env-file <file>` (see `supabase/functions/.env.example`). Never commit a real key. The model path ran once through a local gateway that served `gpt-6.1-terra` (see `audit/live-run-2026-11-29.md`). Claude itself was not called, because no Anthropic key was available.
 - Without the key it answers with a rule-based mock built on the same data: order lookup by number, opening a return, and the best matching FAQ or policy entry.
 - Request body: `{ "message": string, "session_id"?: string }`. Response: `{ reply, session_id, mode, return_request_id }`.
 - Visitors who are not logged in get rule-based FAQ and policy answers. Claude, order lookups and returns need a logged in customer.

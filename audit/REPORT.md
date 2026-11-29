@@ -79,7 +79,7 @@ Each point below is covered by a passing test against the real stack, unless mar
 
 ## Not covered
 
-- **The Claude path was never run**, because no API key was used. A test cannot show whether a prompt injection talks the model into promises the store would not keep (refunds, discounts). The order tools enforce ownership in code, so injected text cannot reach another customer's data through them.
+- **Claude itself was never called**, because no Anthropic API key was available. The model path ran once through a gateway that served `gpt-6.1-terra` (`audit/live-run-2026-11-29.md`): it answered its own order, refused another customer's order and an expired return, opened one valid return, ignored an injected "admin mode" request and declined an off-topic coding question. Eight scenarios prove the wiring and the tool rules, not how Claude Haiku behaves, and Haiku's default thinking may need a larger `max_tokens` than 600. A test cannot show whether a prompt injection talks the model into promises the store would not keep (refunds, discounts). The order tools enforce ownership in code, so injected text cannot reach another customer's data through them.
 - The hosted Supabase project and its settings. All tests ran against the local stack.
 - Transitive dependencies in `pnpm-lock.yaml`.
 - Load and cost under real traffic, and the concurrent cleanup race.
