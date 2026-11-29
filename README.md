@@ -63,4 +63,4 @@ curl -X POST http://127.0.0.1:55721/functions/v1/support-chat \
 
 ## Audit
 
-`audit/REPORT.md` is a launch-readiness audit of this app as the AI agent first generated it. `audit/fix.diff` holds the fixes. Run the tests with `pnpm exec vitest run tests/access-rules.test.ts tests/support-chat.test.ts` (it resets the local database first).
+`audit/REPORT.md` is a launch-readiness audit of this app as the AI agent first generated it. `audit/fix.diff` holds the fixes. Run the tests with `pnpm exec vitest run tests/access-rules.test.ts tests/support-chat.test.ts tests/inline-markdown.test.ts` (it resets the local database first).
