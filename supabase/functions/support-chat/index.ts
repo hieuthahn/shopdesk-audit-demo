@@ -6,6 +6,8 @@ import { mockReply } from "./mock.ts";
 const MAX_MESSAGE_CHARS = 1000;
 const HISTORY_LIMIT = 12;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CUSTOMER_QUOTA = { limit: 20, window: "10 minutes" };
+const ANONYMOUS_QUOTA = { limit: 20, window: "1 minute" };
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -29,13 +31,25 @@ async function resolveUser(admin: SupabaseClient, request: Request) {
 }
 
 async function resolveSession(admin: SupabaseClient, sessionId: string | null, userId: string | null) {
-  if (sessionId && UUID.test(sessionId)) {
+  if (userId && sessionId && UUID.test(sessionId)) {
     const { data } = await admin.from("chat_sessions").select("id, customer_id").eq("id", sessionId).maybeSingle();
-    if (data && (data.customer_id ?? null) === userId) return data.id as string;
+    if (data && data.customer_id === userId) return data.id as string;
   }
   const { data, error } = await admin.from("chat_sessions").insert({ customer_id: userId }).select("id").single();
   if (error) throw new Error(`session insert failed: ${error.message}`);
   return data.id as string;
+}
+
+/** Anonymous visitors share one bucket, because client IP headers can be spoofed. */
+async function consumeQuota(admin: SupabaseClient, userId: string | null): Promise<boolean> {
+  const quota = userId ? CUSTOMER_QUOTA : ANONYMOUS_QUOTA;
+  const { data, error } = await admin.rpc("consume_chat_quota", {
+    p_bucket: userId ? `customer:${userId}` : "anonymous",
+    p_limit: quota.limit,
+    p_window: quota.window,
+  });
+  if (error) throw new Error(`quota check failed: ${error.message}`);
+  return data === true;
 }
 
 async function saveMessage(admin: SupabaseClient, sessionId: string, role: "customer" | "assistant", content: string) {
@@ -72,6 +86,10 @@ Deno.serve(async (request) => {
     })
     : null;
 
+  if (!(await consumeQuota(admin, userId))) {
+    return json({ error: "Too many messages. Please wait a few minutes and try again." }, 429);
+  }
+
   const [storeResult, faqResult] = await Promise.all([
     admin.from("stores").select("name, industry, support_email").limit(1).single(),
     admin.from("faq_entries").select("kind, title, body, keywords"),
@@ -106,7 +124,7 @@ Deno.serve(async (request) => {
   let result: { reply: string; returnRequestId?: string };
   let mode: "claude" | "mock" = "mock";
   try {
-    if (apiKey) {
+    if (apiKey && userId) {
       result = await claudeReply(ctx, apiKey, conversation);
       mode = "claude";
     } else {
