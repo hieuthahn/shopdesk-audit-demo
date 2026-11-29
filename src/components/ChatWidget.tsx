@@ -3,6 +3,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { config } from "../config";
 import { supabase } from "../lib/supabase";
+import { RichText } from "./RichText";
 
 type Bubble = { role: "customer" | "assistant"; text: string };
 type ChatResponse = { reply: string; session_id: string };
@@ -73,7 +74,9 @@ export function ChatWidget() {
         <p className="bubble assistant">{config.chatWelcome}</p>
         {!session && <p className="muted small">Log in to ask about your orders or open a return.</p>}
         {bubbles.map((bubble, index) => (
-          <p key={index} className={`bubble ${bubble.role}`}>{bubble.text}</p>
+          <p key={index} className={`bubble ${bubble.role}`}>
+            {bubble.role === "assistant" ? <RichText text={bubble.text} /> : bubble.text}
+          </p>
         ))}
         {sending && <p className="bubble assistant muted">Typing...</p>}
         <div ref={logEnd} />

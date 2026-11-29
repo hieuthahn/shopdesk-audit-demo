@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { RichText } from "../components/RichText";
 import { formatDateTime, formatPrice } from "../lib/format";
 import { supabase } from "../lib/supabase";
 import {
@@ -216,9 +217,8 @@ function ChatsTab() {
             </summary>
             {messages.map((m, index) => (
               <p key={index} className={`bubble ${m.role}`}>
-                <span className="muted small">{m.role === "customer" ? "Customer" : "Assistant"}</span>
-                <br />
-                {m.content}
+                <span className="speaker">{m.role === "customer" ? "Customer" : "Assistant"}</span>
+                {m.role === "assistant" ? <RichText text={m.content} /> : m.content}
               </p>
             ))}
           </details>
