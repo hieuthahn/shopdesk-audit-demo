@@ -1,6 +1,7 @@
 import { type Ctx, lookupOrderTool, openReturnTool, RETURN_WINDOW_DAYS } from "./data.ts";
 
-const MODEL = "claude-haiku-5-5";
+const MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-haiku-5-5";
+const BASE_URL = (Deno.env.get("ANTHROPIC_BASE_URL") || "https://api.anthropic.com").replace(/\/$/, "");
 const MAX_TOOL_ROUNDS = 4;
 
 type Block =
@@ -73,7 +74,7 @@ export async function claudeReply(
   let returnRequestId: string | undefined;
 
   for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const response = await fetch(`${BASE_URL}/v1/messages`, {
       method: "POST",
       headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
