@@ -21,6 +21,7 @@ export type OrderItem = {
   product_name: string;
   quantity: number;
   unit_price_cents: number;
+  product?: { image_url: string } | null;
 };
 
 export type Customer = { full_name: string; email: string } | null;

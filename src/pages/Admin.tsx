@@ -20,9 +20,10 @@ const customerLabel = (customer: Customer) => (customer ? `${customer.full_name}
 export function Admin() {
   const [tab, setTab] = useState<Tab>("orders");
   return (
-    <>
-      <h1>Staff admin</h1>
-      <div className="tabs" role="tablist">
+    <div className="page">
+      <div className="admin-head">
+        <h1>Staff admin</h1>
+        <div className="tabs" role="tablist">
         {(["orders", "returns", "chats"] as Tab[]).map((name) => (
           <button
             key={name}
@@ -35,11 +36,12 @@ export function Admin() {
             {name === "orders" ? "Orders" : name === "returns" ? "Return requests" : "Chat transcripts"}
           </button>
         ))}
+        </div>
       </div>
       {tab === "orders" && <OrdersTab />}
       {tab === "returns" && <ReturnsTab />}
       {tab === "chats" && <ChatsTab />}
-    </>
+    </div>
   );
 }
 
@@ -72,14 +74,16 @@ function OrdersTab() {
       {error && <p className="error">{error}</p>}
       {!data && !error && <p className="muted">Loading...</p>}
       {data && (
-        <table>
-          <thead>
-            <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Tracking</th><th /></tr>
-          </thead>
-          <tbody>
-            {data.map((order) => <OrderRow key={order.id} order={order} onSaved={reload} />)}
-          </tbody>
-        </table>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Tracking</th><th /></tr>
+            </thead>
+            <tbody>
+              {data.map((order) => <OrderRow key={order.id} order={order} onSaved={reload} />)}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );
@@ -105,10 +109,10 @@ function OrderRow({ order, onSaved }: { order: Order; onSaved: () => void }) {
 
   return (
     <tr>
-      <td>#{order.id}<br /><span className="muted small">{formatDateTime(order.created_at)}</span></td>
+      <td className="num">#{order.id}<br /><span className="muted small">{formatDateTime(order.created_at)}</span></td>
       <td>{customerLabel(order.customer)}</td>
-      <td>{order.order_items.map((i) => `${i.quantity} x ${i.product_name}`).join(", ")}</td>
-      <td>{formatPrice(order.total_cents)}</td>
+      <td className="muted">{order.order_items.map((i) => `${i.quantity} × ${i.product_name}`).join(", ")}</td>
+      <td className="num">{formatPrice(order.total_cents)}</td>
       <td>
         <select value={status} onChange={(e) => setStatus(e.target.value as OrderStatus)} aria-label={`Status of order ${order.id}`}>
           {ORDER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -118,7 +122,7 @@ function OrderRow({ order, onSaved }: { order: Order; onSaved: () => void }) {
         <input value={tracking} onChange={(e) => setTracking(e.target.value)} aria-label={`Tracking of order ${order.id}`} />
       </td>
       <td>
-        <button type="button" disabled={!dirty} onClick={save}>Save</button>
+        <button type="button" className={dirty ? "btn btn-sm" : "btn btn-outline btn-sm"} disabled={!dirty} onClick={save}>Save</button>
         {message && <span className="error small"> {message}</span>}
       </td>
     </tr>
@@ -140,14 +144,16 @@ function ReturnsTab() {
       {!data && !error && <p className="muted">Loading...</p>}
       {data?.length === 0 && <p className="muted">No return requests.</p>}
       {data && data.length > 0 && (
-        <table>
-          <thead>
-            <tr><th>Order</th><th>Customer</th><th>Reason</th><th>Opened</th><th>Status</th><th>Note</th><th /></tr>
-          </thead>
-          <tbody>
-            {data.map((request) => <ReturnRow key={request.id} request={request} onSaved={reload} />)}
-          </tbody>
-        </table>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Order</th><th>Customer</th><th>Reason</th><th>Opened</th><th>Status</th><th>Note</th><th /></tr>
+            </thead>
+            <tbody>
+              {data.map((request) => <ReturnRow key={request.id} request={request} onSaved={reload} />)}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );
@@ -173,7 +179,7 @@ function ReturnRow({ request, onSaved }: { request: ReturnRequest; onSaved: () =
 
   return (
     <tr>
-      <td>#{request.order_id}</td>
+      <td className="num">#{request.order_id}</td>
       <td>{customerLabel(request.customer)}</td>
       <td>{request.reason}</td>
       <td>{formatDateTime(request.created_at)}</td>
@@ -186,7 +192,7 @@ function ReturnRow({ request, onSaved }: { request: ReturnRequest; onSaved: () =
         <input value={note} onChange={(e) => setNote(e.target.value)} aria-label={`Note for return of order ${request.order_id}`} />
       </td>
       <td>
-        <button type="button" disabled={!dirty} onClick={save}>Save</button>
+        <button type="button" className={dirty ? "btn btn-sm" : "btn btn-outline btn-sm"} disabled={!dirty} onClick={save}>Save</button>
         {message && <span className="error small"> {message}</span>}
       </td>
     </tr>
@@ -208,12 +214,14 @@ function ChatsTab() {
       {error && <p className="error">{error}</p>}
       {!data && !error && <p className="muted">Loading...</p>}
       {data?.length === 0 && <p className="muted">No chats yet.</p>}
+      <div className="transcripts">
       {data?.map((chat) => {
         const messages = [...chat.chat_messages].sort((a, b) => a.created_at.localeCompare(b.created_at));
         return (
           <details key={chat.id} className="card transcript">
             <summary>
-              {customerLabel(chat.customer)} · {formatDateTime(chat.created_at)} · {messages.length} messages
+              <span>{customerLabel(chat.customer)}</span>
+              <span className="muted">{formatDateTime(chat.created_at)} · {messages.length} messages</span>
             </summary>
             {messages.map((m, index) => (
               <p key={index} className={`bubble ${m.role}`}>
@@ -224,6 +232,7 @@ function ChatsTab() {
           </details>
         );
       })}
+      </div>
     </>
   );
 }

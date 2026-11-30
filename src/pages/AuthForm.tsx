@@ -21,7 +21,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setError(null);
     const message = mode === "login" ? await signIn(email, password) : await signUp(fullName.trim(), email, password);
     setBusy(false);
-    if (message) setError(message);
+    if (message) setError(message === "Invalid login credentials" ? "That email and password don't match an account. Check them, or sign up below." : message);
     else navigate(target, { replace: true });
   }
 
@@ -50,7 +50,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         />
       </label>
       {error && <p className="error" role="alert">{error}</p>}
-      <button type="submit" disabled={busy}>{mode === "login" ? "Log in" : "Sign up"}</button>
+      <button type="submit" className="btn" disabled={busy}>{mode === "login" ? "Log in" : "Sign up"}</button>
       <p className="muted">
         {mode === "login" ? (
           <>No account yet? <Link to="/signup">Sign up</Link></>
