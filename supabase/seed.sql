@@ -37,14 +37,14 @@ from auth.users u;
 update public.profiles set role = 'staff' where email = 'staff@kilnwood.example.test';
 
 insert into public.products (id, name, description, price_cents, image_url, stock) values
-  ('22222222-2222-4222-8222-222222222201', 'Speckled Stoneware Mug', 'Hand-thrown 350 ml mug with a speckled oatmeal glaze.', 2400, '/images/products/mug.svg', 14),
-  ('22222222-2222-4222-8222-222222222202', 'Hand-thrown Soup Bowl', 'Deep 500 ml bowl in a satin blue glaze.', 3200, '/images/products/bowl.svg', 9),
-  ('22222222-2222-4222-8222-222222222203', 'Ash-glaze Dinner Plate', '26 cm plate with a soft grey ash glaze.', 3800, '/images/products/plate.svg', 6),
-  ('22222222-2222-4222-8222-222222222204', 'Tall Bud Vase', '22 cm vase for a single stem, carved texture.', 4500, '/images/products/vase.svg', 3),
-  ('22222222-2222-4222-8222-222222222205', 'Sage Planter with Saucer', 'Drainage hole and matching saucer, 14 cm.', 2900, '/images/products/planter.svg', 0),
-  ('22222222-2222-4222-8222-222222222206', 'Teapot with Bamboo Handle', '900 ml teapot with a built-in strainer.', 6800, '/images/products/teapot.svg', 5),
-  ('22222222-2222-4222-8222-222222222207', 'Set of 4 Coasters', 'Unglazed backs, glazed tops, cork-free.', 2200, '/images/products/coasters.svg', 22),
-  ('22222222-2222-4222-8222-222222222208', 'Wide Serving Platter', '38 cm platter, food safe, dishwasher safe.', 7400, '/images/products/platter.svg', 2);
+  ('22222222-2222-4222-8222-222222222201', 'Speckled Stoneware Mug', 'Hand-thrown 350 ml mug with a speckled oatmeal glaze.', 2400, '/images/products/mug.jpg', 14),
+  ('22222222-2222-4222-8222-222222222202', 'Hand-thrown Soup Bowl', 'Deep 500 ml bowl in a satin blue glaze.', 3200, '/images/products/bowl.jpg', 9),
+  ('22222222-2222-4222-8222-222222222203', 'Ash-glaze Dinner Plate', '26 cm plate with a soft grey ash glaze.', 3800, '/images/products/plate.jpg', 6),
+  ('22222222-2222-4222-8222-222222222204', 'Tall Bud Vase', '22 cm vase for a single stem, carved texture.', 4500, '/images/products/vase.jpg', 3),
+  ('22222222-2222-4222-8222-222222222205', 'Sage Planter with Saucer', 'Drainage hole and matching saucer, 14 cm.', 2900, '/images/products/planter.jpg', 0),
+  ('22222222-2222-4222-8222-222222222206', 'Teapot with Bamboo Handle', '900 ml teapot with a built-in strainer.', 6800, '/images/products/teapot.jpg', 5),
+  ('22222222-2222-4222-8222-222222222207', 'Set of 4 Coasters', 'Unglazed backs, glazed tops, cork-free.', 2200, '/images/products/coasters.jpg', 22),
+  ('22222222-2222-4222-8222-222222222208', 'Wide Serving Platter', '38 cm platter, food safe, dishwasher safe.', 7400, '/images/products/platter.jpg', 2);
 
 insert into public.orders (id, customer_id, status, tracking_number, shipping_address, created_at, delivered_at) values
   (1035, '11111111-1111-4111-8111-111111111101', 'delivered', 'KWX-0001035', '12 Fictional Lane, Bramblewick, ZZ 00001', now() - interval '52 days', now() - interval '45 days'),
