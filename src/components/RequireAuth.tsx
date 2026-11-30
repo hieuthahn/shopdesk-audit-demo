@@ -6,10 +6,10 @@ export function RequireAuth({ children, staffOnly = false }: { children: ReactNo
   const { loading, session, profile } = useAuth();
   const location = useLocation();
 
-  if (loading) return <p className="muted">Loading...</p>;
+  if (loading) return <p className="muted page">Loading...</p>;
   if (!session) return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   if (staffOnly && profile?.role !== "staff") {
-    return <p className="error">This page is for staff only.</p>;
+    return <p className="error page">This page is for staff only.</p>;
   }
   return <>{children}</>;
 }

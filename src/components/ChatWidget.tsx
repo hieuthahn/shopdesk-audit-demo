@@ -59,6 +59,9 @@ export function ChatWidget() {
   if (!open) {
     return (
       <button type="button" className="chat-toggle" onClick={() => setOpen(true)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 5h16v11H9l-5 4z" />
+        </svg>
         Chat with support
       </button>
     );
@@ -67,12 +70,19 @@ export function ChatWidget() {
   return (
     <section className="chat-panel" aria-label={config.assistantName}>
       <header>
-        <strong>{config.assistantName}</strong>
-        <button type="button" onClick={() => setOpen(false)} aria-label="Close chat">x</button>
+        <div>
+          <p className="title">{config.assistantName}</p>
+          <p className="subtitle">{config.assistantTagline}</p>
+        </div>
+        <button type="button" className="icon-button" onClick={() => setOpen(false)} aria-label="Close chat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
       </header>
       <div className="chat-log" role="log" aria-live="polite">
         <p className="bubble assistant">{config.chatWelcome}</p>
-        {!session && <p className="muted small">Log in to ask about your orders or open a return.</p>}
+        {!session && <p className="muted small hint">Log in to ask about your orders or open a return.</p>}
         {bubbles.map((bubble, index) => (
           <p key={index} className={`bubble ${bubble.role}`}>
             {bubble.role === "assistant" ? <RichText text={bubble.text} /> : bubble.text}
@@ -89,7 +99,7 @@ export function ChatWidget() {
           maxLength={1000}
           aria-label="Your message"
         />
-        <button type="submit" disabled={sending || !draft.trim()}>Send</button>
+        <button type="submit" className="btn btn-sm" disabled={sending || !draft.trim()}>Send</button>
       </form>
     </section>
   );
